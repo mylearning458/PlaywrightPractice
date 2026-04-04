@@ -1,14 +1,21 @@
-import { test, expect } from "@playwright/test";
+const { test , expect} = require('@playwright/test');
 
-test("test", async ({ page }) => {
+test('Login test', async ({page}) => {
   await page.goto("https://the-internet.herokuapp.com/");
-  await page.getByRole("link", { name: "Form Authentication" }).click();
-  await page.getByRole("textbox", { name: "Username" }).click();
-  await page.getByRole("textbox", { name: "Username" }).fill("tomsmith");
-  await page.getByRole("textbox", { name: "Password" }).click();
-  await page.getByRole("textbox", { name: "Password" }).fill("SuperSecretPassword!");
-  await page.getByRole("button", { name: " Login" }).click();
-  await page.getByRole("heading", { name: "Secure Area", exact: false }).click();
-  await page.getByRole("heading", { name: "Welcome to the Secure Area." }).click();
+  await expect(page).toHaveTitle("The Internet");
+  await page.locator("//a[text()='Form Authentication']").click();
+  await page.getByLabel("Username").fill("tomsmith");
+  await page.getByLabel("Password").fill("SuperSecretPassword!");
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page.getByRole("heading", { name: "Secure Area", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Logout" }).click();
+});
+
+test("Invalid Login test", async ({ page }) => {
+  await page.goto("https://the-internet.herokuapp.com/");
+  await page.locator("//a[text()='Form Authentication']").click();
+  await page.getByLabel("Username").fill("tomsmith");
+  await page.getByLabel("Password").fill("wrongpassword");
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page.locator("#flash-messages")).toContainText("Your password is invalid!");
 });
